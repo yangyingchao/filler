@@ -53,14 +53,6 @@ trap interrupt INT TERM
 
 create_file () {
     local size=$1 path=$2
-
-    if command -v fallocate >/dev/null 2>&1; then
-        fallocate -l "$size" "$path"  && return
-    fi
-    if command -v mkfile    >/dev/null 2>&1; then
-        mkfile "$size" "$path"        && return
-    fi
-
     dd if=/dev/zero of="$path" bs="$size" count=1 status=none
 }
 
