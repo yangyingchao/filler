@@ -40,6 +40,7 @@ get_free_mb() {
 }
 
 totalFreeMB=$(get_free_mb)
+minFreeMB=100
 files_created=0
 files_deleted=0
 
@@ -167,17 +168,18 @@ cat <<- EOF
 How much free space (in MB) do you want to leave on disk (current $totalFreeMB) MB?
 It is highly recommended to leave only 20-50 MB (no more) to prevent updates.
 
-  [1] 20 MB
-  [2] 50 MB (default)
-  [3] 100 MB
+  [1] 50 MB
+  [2] 100 MB  (default)
+  [3] 300 MB
   [4] Custom value
 
 EOF
 read -r -p "  Enter your choice (1-4) [2]: " choice
 
 case "$choice" in
-    1) minFreeMB=20 ;;
-    3) minFreeMB=100 ;;
+    1) minFreeMB=50 ;;
+    2) minFreeMB=100 ;;
+    3) minFreeMB=300 ;;
     4)
         read -r -p "  Enter the minimum free space in MB (e.g., 30): " custom
         if [[ "$custom" =~ ^[0-9]+$ ]] && [ "$custom" -gt 0 ]; then
@@ -187,7 +189,7 @@ case "$choice" in
             minFreeMB=50
         fi
         ;;
-    *) minFreeMB=50 ;;
+    *) minFreeMB=100 ;;
 esac
 
 echo ""
