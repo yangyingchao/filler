@@ -1,8 +1,16 @@
 #!/bin/bash
-# Kindle Disk Filler Utility for Linux/macOS
+###
+### Kindle Disk Filler Utility for Linux/macOS
+### This tool fills the disk to prevent automatic updates on tablets
+### that have not been registered. Useful for jailbreak preparation.
+###
+### Usage:
+###  Filler.sh [OPTIONS] [SIZE]
+###
+### Options:
+###   -h, --help    Show this message.
+
 # Author: iiroak (https://github.com/iiroak)
-# This tool fills the disk to prevent automatic updates on tablets
-# that have not been registered. Useful for jailbreak preparation.
 
 set -e
 
@@ -40,7 +48,7 @@ get_free_mb() {
 }
 
 totalFreeMB=$(get_free_mb)
-minFreeMB=100
+minFreeMB=
 files_created=0
 files_deleted=0
 
@@ -155,7 +163,18 @@ fill_disk() {
     done
 }
 
-cat <<- EOF
+while [ $# -gt 0 ] && [[ "$1" = -* ]]; do
+    case "$1" in
+        -h|--help) ;;
+        *) die "Unrecognized opt: $1, showing usage." "$(help)" ;;
+    esac
+    shift
+done
+
+if [[ $# -ne 0 ]]; then
+    minFreeMB="$1"
+else
+    cat <<- EOF
 
   +============================================================+
   |           Kindle Disk Filler Utility v2.0                  |
@@ -174,23 +193,26 @@ It is highly recommended to leave only 20-50 MB (no more) to prevent updates.
   [4] Custom value
 
 EOF
-read -r -p "  Enter your choice (1-4) [2]: " choice
+    read -r -p "  Enter your choice (1-4) [2]: " choice
 
-case "$choice" in
-    1) minFreeMB=50 ;;
-    2) minFreeMB=100 ;;
-    3) minFreeMB=300 ;;
-    4)
-        read -r -p "  Enter the minimum free space in MB (e.g., 30): " custom
-        if [[ "$custom" =~ ^[0-9]+$ ]] && [ "$custom" -gt 0 ]; then
-            minFreeMB=$custom
-        else
-            echo "Invalid input. Using default (50 MB)."
-            minFreeMB=50
-        fi
-        ;;
-    *) minFreeMB=100 ;;
-esac
+    case "$choice" in
+        1) minFreeMB=50 ;;
+        2) minFreeMB=100 ;;
+        3) minFreeMB=300 ;;
+        4)
+            read -r -p "  Enter the minimum free space in MB (e.g., 30): " custom
+            if [[ "$custom" =~ ^[0-9]+$ ]] && [ "$custom" -gt 0 ]; then
+                minFreeMB=$custom
+            else
+                echo "Invalid input. Using default (50 MB)."
+                minFreeMB=50
+            fi
+            ;;
+        *) minFreeMB=100 ;;
+    esac
+fi
+
+[[ $minFreeMB =~ ^[0-9]+$ ]] || die "Bad value: $minFreeMB"
 
 echo ""
 echo "[>] Starting disk fill process..."
